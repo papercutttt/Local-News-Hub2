@@ -1,0 +1,22 @@
+<%# Author, date, reading time and the three-dot menu (copy link / share). %>
+<% const link = origin + '/post/' + p.slug; %>
+<div class="byline">
+  <span class="avatar" aria-hidden="true">
+    <% if (avatar) { %><img src="/img/author.jpg" alt=""><% } %>
+    <%= initials(site.author) %>
+  </span>
+  <div class="byline-text">
+    <span class="byline-name"><%= site.author %></span>
+    <span class="byline-meta"><%= shortDate(p) %> <span aria-hidden="true">&middot;</span> <%= readMinutes(p) %> min read</span>
+  </div>
+  <details class="more">
+    <summary aria-label="More actions for <%= p.title %>">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+    </summary>
+    <div class="more-menu">
+      <button type="button" data-copy="<%= link %>">Copy link</button>
+      <a href="https://www.facebook.com/sharer/sharer.php?u=<%= encodeURIComponent(link) %>" target="_blank" rel="noopener">Share on Facebook</a>
+      <a href="https://x.com/intent/post?url=<%= encodeURIComponent(link) %>&amp;text=<%= encodeURIComponent(p.title) %>" target="_blank" rel="noopener">Share on X</a>
+    </div>
+  </details>
+</div>

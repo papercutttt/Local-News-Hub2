@@ -1,0 +1,53 @@
+<%- include('partials/head') %>
+
+<% const isLiked = liked.includes(post.id); %>
+<article class="post">
+  <p class="back"><a href="<%= post.category === 'news' ? '/posts/news' : '/posts/happenings-gatherings' %>">&larr; <%= post.category === 'news' ? 'All News Posts' : 'All Happenings/Gatherings posts' %></a></p>
+
+  <%- include('partials/byline', { p: post }) %>
+  <h1><%= post.title %></h1>
+
+  <% if (post.image_url) { %>
+    <figure class="post-image">
+      <img src="<%= post.image_url %>" alt="<%= post.title %>">
+    </figure>
+  <% } %>
+
+  <div class="post-lines">
+    <% if (post.image_credit) { %>
+      <p><% if (post.image_credit_url) { %><a href="<%= post.image_credit_url %>" target="_blank" rel="noopener"><%= post.image_credit %></a><% } else { %><%= post.image_credit %><% } %></p>
+    <% } %>
+    <p><%= whenLine(post) %></p>
+    <% if (post.location) { %><p>Location: <%= post.location %></p><% } %>
+  </div>
+
+  <div class="post-body">
+    <% post.body.split(/\n\n+/).forEach(function (para) { %>
+      <p><%= para %></p>
+    <% }) %>
+  </div>
+
+  <% if (post.source_name) { %>
+    <p class="source">
+      Originally reported by
+      <% if (post.source_url) { %><a href="<%= post.source_url %>" target="_blank" rel="noopener nofollow"><%= post.source_name %></a><% } else { %><%= post.source_name %><% } %>.
+      This summary was written in our own words.
+    </p>
+  <% } %>
+
+  <div class="post-foot">
+    <%- include('partials/stats', { p: post, isLiked: isLiked }) %>
+  </div>
+</article>
+
+<% if (related.length) { %>
+  <section class="more-posts">
+    <h2>More posts</h2>
+    <div class="blog-grid">
+      <% related.forEach(function (p) { %><%- include('partials/blogcard', { p: p }) %><% }) %>
+    </div>
+  </section>
+<% } %>
+
+<%- include('partials/newsletter') %>
+<%- include('partials/footer') %>

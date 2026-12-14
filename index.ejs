@@ -1,0 +1,42 @@
+<%- include('partials/head') %>
+
+<%# 1. Reporting for Our Community %>
+<section class="hero" aria-labelledby="hero-title">
+  <img class="hero-band" src="/img/hero-band.png" alt="Neighbors reading newspapers and posted notices on a community street">
+  <div class="hero-split">
+    <div class="hero-text">
+      <h1 id="hero-title">Reporting for Our Community</h1>
+      <a class="btn" href="/posts/news">Read Latest News</a>
+    </div>
+    <div class="hero-photo">
+      <img src="/img/hero-right.png" alt="Residents walking past tables stacked with newspapers">
+    </div>
+  </div>
+</section>
+
+<%# 2. Latest Community News %>
+<section class="latest" id="latest" aria-labelledby="latest-title">
+  <h2 id="latest-title">Latest Community News</h2>
+  <% if (news.length === 0) { %>
+    <p class="empty-note">No stories yet. Run <code>npm run seed</code> for the sample stories, or <code>npm run update</code> to pull in today's news.</p>
+  <% } %>
+  <div class="story-grid">
+    <% news.forEach(function (p) { %><%- include('partials/card', { p: p }) %><% }) %>
+  </div>
+</section>
+
+<%# 3. Local Happenings & Town Gatherings %>
+<section class="gatherings" id="gatherings" aria-labelledby="gatherings-title">
+  <h2 id="gatherings-title">Local Happenings<br>&amp; Town Gatherings</h2>
+  <% if (events.length === 0) { %>
+    <p class="empty-note">No gatherings listed yet.</p>
+  <% } %>
+  <div class="story-grid story-grid-events">
+    <% events.forEach(function (p) { %><%- include('partials/card', { p: p }) %><% }) %>
+  </div>
+</section>
+
+<%# 4. The Weekly Digest %>
+<%- include('partials/newsletter') %>
+
+<%- include('partials/footer') %>

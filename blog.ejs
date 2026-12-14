@@ -1,0 +1,33 @@
+<%- include('partials/head') %>
+
+<div class="blog">
+  <nav class="blog-tabs" aria-label="Post lists">
+    <% Object.keys(blogTabs).forEach(function (k) { %>
+      <a href="<%= blogTabs[k].path %>"<%- k === tabKey ? ' aria-current="page"' : '' %>><%= blogTabs[k].label %></a>
+    <% }) %>
+  </nav>
+
+  <h1><%= tab.heading %></h1>
+  <% if (tab.blurb) { %><p class="blog-blurb"><%= tab.blurb %></p><% } %>
+
+  <% if (posts.length === 0) { %>
+    <div class="blog-empty">
+      <h2>Posts Coming Soon</h2>
+      <p>Explore other categories in this blog or check back later.</p>
+    </div>
+  <% } else { %>
+    <div class="blog-grid">
+      <% posts.forEach(function (p) { %><%- include('partials/blogcard', { p: p }) %><% }) %>
+    </div>
+  <% } %>
+
+  <% if (pages > 1) { %>
+    <nav class="pager" aria-label="Pages">
+      <% if (page > 1) { %><a href="?page=<%= page - 1 %>">Newer posts</a><% } %>
+      <span>Page <%= page %> of <%= pages %></span>
+      <% if (page < pages) { %><a href="?page=<%= page + 1 %>">Older posts</a><% } %>
+    </nav>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

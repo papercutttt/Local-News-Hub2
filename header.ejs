@@ -1,0 +1,58 @@
+<%# Sticky header: logo, navigation, search icon and account icon. Shown on every page. %>
+<% const here = (k) => {
+     if (k === 'home') return path === '/';
+     if (k === 'about') return path === '/about';
+     return path.startsWith('/posts') || path.startsWith('/post/');
+   }; %>
+<header class="site-header" id="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/" aria-label="Local News Hub, home">
+      <img src="/img/logo.png" width="50" height="60" alt="">
+      <span class="brand-name">Local<br>News Hub</span>
+    </a>
+
+    <nav class="main-nav" id="main-nav" aria-label="Main">
+      <a href="/"<%- here('home') ? ' aria-current="page"' : '' %>>Home</a>
+      <a href="/about"<%- here('about') ? ' aria-current="page"' : '' %>>About Us</a>
+      <a href="/posts"<%- here('news') ? ' aria-current="page"' : '' %>>News/Happenings</a>
+    </nav>
+
+    <div class="header-tools">
+      <a class="icon-btn search-toggle" id="search-toggle" href="/search" aria-label="Search" aria-controls="search-panel" aria-expanded="false">
+        <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="13.5" cy="13.5" r="10"/><path d="M21 21l8 8"/>
+        </svg>
+      </a>
+
+      <details class="account" id="account-menu">
+        <summary class="icon-btn account-toggle" aria-label="Account menu">
+          <svg viewBox="0 0 50 50" width="50" height="50" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="25" cy="25" r="23.5"/>
+            <circle cx="25" cy="19.5" r="7.5"/>
+            <path d="M9.5 40.5c2.6-6.5 8.2-10 15.5-10s12.9 3.5 15.5 10" stroke-linecap="round"/>
+          </svg>
+        </summary>
+        <div class="account-panel">
+          <% if (user) { %>
+            <p class="account-hello">Hi, <%= user.name.split(' ')[0] %></p>
+            <a href="/account">My account</a>
+            <form action="/logout" method="post"><button type="submit">Log out</button></form>
+          <% } else { %>
+            <a class="account-primary" href="/signup">Sign up</a>
+            <a href="/login">Log in</a>
+          <% } %>
+        </div>
+      </details>
+
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Menu" aria-controls="main-nav" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <form class="search-panel" id="search-panel" action="/search" method="get" role="search" hidden>
+    <label for="site-search" class="sr-only">Search Local News Hub</label>
+    <input id="site-search" type="search" name="q" value="<%= q %>" placeholder="Search news, events and places" maxlength="100" autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+</header>

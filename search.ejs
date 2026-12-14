@@ -1,0 +1,20 @@
+<%- include('partials/head') %>
+
+<div class="page-heading">
+  <h1>Search</h1>
+  <% if (q) { %>
+    <p><%= results.length %> result<%= results.length === 1 ? '' : 's' %> for “<%= q %>”</p>
+  <% } else { %>
+    <p>Type something in the search bar above to find news, happenings and gatherings.</p>
+  <% } %>
+</div>
+
+<% if (q && results.length === 0) { %>
+  <p class="muted">No matches. Try a different word, or browse <a href="/posts">all posts</a>.</p>
+<% } %>
+
+<div class="blog-grid">
+  <% results.forEach(function (p) { %><%- include('partials/blogcard', { p: p }) %><% }) %>
+</div>
+
+<%- include('partials/footer') %>
