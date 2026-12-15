@@ -1,0 +1,24 @@
+<%- include('partials/head') %>
+
+<section class="form-card">
+  <h1>Log in</h1>
+  <p class="muted">New here? <a href="/signup">Create an account</a>.</p>
+
+  <% if (error) { %>
+    <ul class="errors" role="alert"><li><%= error %></li></ul>
+  <% } %>
+
+  <form action="/login" method="post">
+    <input type="hidden" name="next" value="<%= next %>">
+
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" required autocomplete="email">
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required autocomplete="current-password">
+
+    <button type="submit" class="btn">Log in</button>
+  </form>
+</section>
+
+<%- include('partials/footer') %>

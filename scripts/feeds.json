@@ -1,0 +1,14 @@
+{
+  "keywords": ["brookhaven"],
+  "requireKeywordMatch": true,
+  "feeds": [
+    {
+      "name": "Google News: Brookhaven GA",
+      "url": "https://news.google.com/rss/search?q=Brookhaven+GA&hl=en-US&gl=US&ceid=US:en"
+    },
+    {
+      "name": "Google News: Brookhaven GA events",
+      "url": "https://news.google.com/rss/search?q=Brookhaven+Georgia+event+festival+community&hl=en-US&gl=US&ceid=US:en"
+    }
+  ]
+}

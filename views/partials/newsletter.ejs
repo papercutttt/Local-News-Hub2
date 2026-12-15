@@ -1,0 +1,20 @@
+<section class="digest-wrap" id="digest">
+  <div class="digest">
+    <div class="digest-copy">
+      <h2>The Weekly Digest</h2>
+      <p>Join our informed community of residents. Essential reporting, civic updates, and local stories delivered to your inbox every Monday.</p>
+    </div>
+    <form class="digest-form" action="/subscribe" method="post">
+      <label for="digest-name">First Name *</label>
+      <input id="digest-name" type="text" name="name" required maxlength="60" autocomplete="given-name">
+
+      <label for="digest-email">Email Address *</label>
+      <input id="digest-email" type="email" name="email" required autocomplete="email">
+
+      <button type="submit">Subscribe Now</button>
+      <% if (flash && flash.where === 'digest') { %>
+        <p class="digest-msg digest-msg-<%= flash.type %>" role="status"><%= flash.text %></p>
+      <% } %>
+    </form>
+  </div>
+</section>

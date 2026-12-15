@@ -1,7 +1,8 @@
 const Database = require('better-sqlite3');
 const path = require('path');
 
-const db = new Database(path.join(__dirname, 'community.db'));
+// DB_PATH lets a host keep the database on a persistent disk (see README). Default: community.db next to this file.
+const db = new Database(process.env.DB_PATH || path.join(__dirname, 'community.db'));
 db.pragma('journal_mode = WAL');
 
 db.exec(`
@@ -23,7 +24,8 @@ db.exec(`
     location TEXT,
     source_name TEXT,
     source_url TEXT UNIQUE,
-    published_at TEXT NOT NULL DEFAULT (datetime('now'))
+    published_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT
   );
 
   CREATE TABLE IF NOT EXISTS users (
@@ -53,6 +55,7 @@ if (!columns('posts').includes('event_time')) db.exec('ALTER TABLE posts ADD COL
 if (!columns('posts').includes('image_fit')) db.exec('ALTER TABLE posts ADD COLUMN image_fit TEXT');
 if (!columns('posts').includes('views')) db.exec('ALTER TABLE posts ADD COLUMN views INTEGER NOT NULL DEFAULT 0');
 if (!columns('posts').includes('likes')) db.exec('ALTER TABLE posts ADD COLUMN likes INTEGER NOT NULL DEFAULT 0');
+if (!columns('posts').includes('updated_at')) db.exec('ALTER TABLE posts ADD COLUMN updated_at TEXT');
 if (!columns('subscribers').includes('name')) db.exec('ALTER TABLE subscribers ADD COLUMN name TEXT');
 
 module.exports = db;

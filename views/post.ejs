@@ -1,0 +1,64 @@
+<%- include('partials/head') %>
+
+<div class="post-wrap">
+  <nav class="blog-tabs" aria-label="Post lists">
+    <% Object.keys(blogTabs).forEach(function (k) { %>
+      <a href="<%= blogTabs[k].path %>"><%= blogTabs[k].label %></a>
+    <% }) %>
+  </nav>
+
+  <% const isLiked = liked.includes(post.id); %>
+  <article class="post">
+    <%- include('partials/byline', { p: post }) %>
+    <h1><%= post.title %></h1>
+    <% if (updatedLabel(post)) { %><p class="post-updated">Updated: <%= updatedLabel(post) %></p><% } %>
+
+    <% if (post.image_url) { %>
+      <figure class="post-image">
+        <img src="<%= post.image_url %>" alt="<%= post.title %>">
+        <% if (post.image_credit) { %>
+          <figcaption><% if (post.image_credit_url) { %><a href="<%= post.image_credit_url %>" target="_blank" rel="noopener"><%= creditLine(post) %></a><% } else { %><%= creditLine(post) %><% } %></figcaption>
+        <% } %>
+      </figure>
+    <% } %>
+
+    <%# Posts that are image-only for now (no story text yet) show nothing between the picture and the share row. %>
+    <% if (post.body.trim()) { %>
+      <p class="post-published"><%= whenLine(post) %></p>
+      <% if (post.location) { %><p class="post-published">Location: <%= post.location %></p><% } %>
+      <div class="post-body">
+        <% post.body.split(/\n\n+/).forEach(function (para) { %>
+          <p><%- richText(para) %></p>
+        <% }) %>
+      </div>
+    <% } %>
+
+    <% if (post.source_name) { %>
+      <p class="source">
+        Originally reported by
+        <% if (post.source_url) { %><a href="<%= post.source_url %>" target="_blank" rel="noopener nofollow"><%= post.source_name %></a><% } else { %><%= post.source_name %><% } %>.
+        This summary was written in our own words.
+      </p>
+    <% } %>
+
+    <%- include('partials/share', { p: post }) %>
+    <div class="post-foot">
+      <%- include('partials/stats', { p: post, isLiked: isLiked, words: true }) %>
+    </div>
+  </article>
+
+  <% if (recent.length) { %>
+    <section class="recent" aria-labelledby="recent-h">
+      <div class="recent-head">
+        <h2 id="recent-h">Recent Posts</h2>
+        <a href="/posts">See All</a>
+      </div>
+      <div class="recent-grid">
+        <% recent.forEach(function (p) { %><%- include('partials/recentcard', { p: p }) %><% }) %>
+      </div>
+    </section>
+  <% } %>
+</div>
+
+<%- include('partials/newsletter') %>
+<%- include('partials/footer') %>

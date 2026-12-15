@@ -273,19 +273,40 @@ main.wide { display: block; }
 .blog-empty { text-align: center; padding: 2.5rem 0 3rem; }
 .blog-empty h2 { font-size: 1.5rem; margin-bottom: .8rem; }
 
-.post { max-width: 740px; margin: 0 auto 4rem; }
-.post .back { margin-bottom: 1.6rem; font-size: .9rem; }
-.post .byline { margin-bottom: 1.3rem; }
-.post h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1.25; margin-bottom: 1.4rem; }
-.post-image { margin: 0 0 1.4rem; }
-.post-image img { width: auto; max-width: 100%; }
-.post-lines p { line-height: 1.7; }
-.post-lines { margin-bottom: 1.4rem; }
-.post-body { font-family: var(--sans); font-size: 1rem; line-height: 1.75; }
-.post-body p { margin-bottom: 1.2em; }
-.post-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 2.2rem; padding-block: 1.05rem; border-top: 1px solid #cccfca; border-bottom: 1px solid #cccfca; }
-.more-posts { max-width: 940px; margin: 0 auto; }
-.more-posts h2 { font-size: 1.6rem; margin-bottom: 1.6rem; }
+/* Post page: a bordered card under the three tabs, then "Recent Posts" (measured from the post design) */
+.post-wrap { max-width: 980px; margin: 0 auto; }
+.post-wrap .blog-tabs { margin-bottom: 2.6rem; }
+.post { margin-bottom: 3.2rem; padding: 2.1rem 4.6rem 0; background: var(--cream); border: 1px solid var(--stone); }
+.post .byline { margin-bottom: 1.15rem; }
+.post h1 { font-size: clamp(1.9rem, 4.2vw, 3.25rem); line-height: 1.35; margin-bottom: 2.8rem; }
+.post h1:not(:has(+ .post-updated)) { margin-bottom: 4.4rem; }
+.post-updated { font-size: .92rem; margin-bottom: 2.6rem; }
+.post-image { margin: 0 0 2.2rem; }
+.post-image img { width: auto; max-width: min(100%, 29.5rem); max-height: 34rem; margin-inline: auto; }
+.post-image figcaption { margin-top: 1.9rem; text-align: center; font-size: .58rem; line-height: 1.4; }
+.post-published { font-size: 1.05rem; line-height: 1.6; margin-bottom: .4rem; }
+.post-body { margin-top: 3.1rem; font-size: 1.1rem; line-height: 1.7; }
+.post-body p { margin-bottom: 1.55em; }
+.post-body strong { font-weight: 600; }
+.post .source { font-size: .9rem; margin-bottom: 1.4rem; }
+.share { display: flex; align-items: center; gap: 1.55rem; margin-top: 1.6rem; padding-block: 1.1rem; border-top: 1px solid #cccfca; }
+.share a, .share button { display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--forest); cursor: pointer; }
+.share a:hover, .share button:hover { color: var(--moss); transform: translateY(-1px); }
+.share-note { font-size: .85rem; }
+.post-foot { display: flex; align-items: center; justify-content: space-between; padding-block: 1.15rem 1.35rem; border-top: 1px solid #cccfca; }
+.recent { margin-bottom: 4rem; }
+.recent-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1.5rem; }
+.recent h2 { font-family: var(--sans); font-weight: 400; font-size: 1.35rem; }
+.recent-head a { font-size: .95rem; text-decoration: none; }
+.recent-head a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.recent-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.2rem 2.2rem; }
+.rcard { display: flex; flex-direction: column; background: var(--cream); border: 1px solid var(--stone); }
+.rcard-image { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--stone); }
+.rcard-image img { width: 100%; height: 100%; object-fit: cover; }
+.rcard h3 { flex: 1; padding: 1.5rem 1.5rem 1.4rem; font-size: 1.15rem; line-height: 1.5; }
+.rcard h3 a { text-decoration: none; }
+.rcard h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.rcard-foot { display: flex; align-items: center; justify-content: space-between; margin-inline: 1.5rem; padding-block: .9rem 1rem; border-top: 1px solid #cccfca; }
 
 /* ---------- Tablet and phone ---------- */
 @media (max-width: 960px) {
@@ -317,7 +338,8 @@ main.wide { display: block; }
   .gatherings { padding-top: 3.5rem; padding-bottom: 3.5rem; }
   .gatherings h2 { margin-bottom: 3rem; }
   .story-grid { grid-template-columns: 1fr; gap: 3.2rem; }
-  .blog-grid { grid-template-columns: 1fr; }
+  .blog-grid, .recent-grid { grid-template-columns: 1fr; }
+  .post { padding-inline: 1.25rem; }
   .blog-tabs { flex-direction: column; gap: .4rem; }
   .story { width: min(22rem, 100%); }
   .footer-cols { grid-template-columns: 1fr; }

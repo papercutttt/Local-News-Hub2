@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title ? title + ' · ' : '' %>Local News Hub</title>
+  <meta name="description" content="Independent, community-driven news, happenings and gatherings for Brookhaven, GA.">
+  <link rel="icon" href="/img/logo.png">
+  <link rel="stylesheet" href="/fonts/libre-baskerville/400.css">
+  <link rel="stylesheet" href="/fonts/libre-baskerville/700.css">
+  <link rel="stylesheet" href="/fonts/public-sans/400.css">
+  <link rel="stylesheet" href="/fonts/public-sans/500.css">
+  <link rel="stylesheet" href="/fonts/public-sans/600.css">
+  <link rel="stylesheet" href="/fonts/playfair-display/400-italic.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('header') %>
+<main class="<%= typeof wide !== 'undefined' && wide ? 'wide' : 'container page' %>">
+<% if (flash && flash.where !== 'digest') { %>
+  <div class="container"><div class="flash flash-<%= flash.type %>" role="status"><%= flash.text %></div></div>
+<% } %>

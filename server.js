@@ -70,8 +70,17 @@ function whenLine(p) {
   return `Published: ${p.event_time ? p.event_time + ' EDT ' : ''}${date}`;
 }
 // The text under each blog card title: photo credit, the date line, then the story (the card cuts it to three lines).
-const excerpt = (p) => [p.image_credit, whenLine(p), p.summary, p.body.replace(/\s+/g, ' ')].filter(Boolean).join(' ');
-Object.assign(app.locals, { initials, shortDate, readMinutes, whenLine, excerpt });
+const excerpt = (p) => [p.image_credit, whenLine(p), p.summary, p.body.replace(/\*\*/g, '').replace(/\s+/g, ' ')].filter(Boolean).join(' ');
+// "Updated: Nov 20" under the post title (only when the post has an updated date)
+const updatedLabel = (p) => (p.updated_at
+  ? new Date(p.updated_at.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  : '');
+// Story text: safe HTML, with **double asterisks** making bold text (for lead-ins like "BROOKHAVEN, Ga.")
+const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const richText = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+// The post page prints the credit with a slash ("Cathy Cobbs / Rough Draft Atlanta"); the cards keep the " | " form.
+const creditLine = (p) => (p.image_credit || '').replace(' | ', ' / ');
+Object.assign(app.locals, { initials, shortDate, readMinutes, whenLine, excerpt, updatedLabel, richText, creditLine });
 
 // Values available in every template
 app.use((req, res, next) => {
@@ -160,17 +169,20 @@ app.get('/post/:slug', (req, res, next) => {
   let post = db.prepare('SELECT * FROM posts WHERE slug = ?').get(req.params.slug);
   if (!post) return next();
   // Count one view per visitor session, so refreshing the page does not run the number up.
+  // Search-engine and link-preview robots are not counted.
+  const robot = /bot|crawl|spider|slurp|preview|facebookexternalhit/i.test(req.get('user-agent') || '');
   const seen = req.session.viewed || [];
-  if (!seen.includes(post.id)) {
+  if (!robot && !seen.includes(post.id)) {
     db.prepare('UPDATE posts SET views = views + 1 WHERE id = ?').run(post.id);
     req.session.viewed = seen.concat(post.id);
     post = db.prepare('SELECT * FROM posts WHERE id = ?').get(post.id);
   }
-  const related = db.prepare(`
-    SELECT * FROM posts WHERE category = ? AND id != ?
-    ORDER BY published_at DESC, id DESC LIMIT 3
-  `).all(post.category, post.id);
-  res.render('post', { title: post.title, post, related });
+  // "Recent Posts" at the bottom of the page: the newest other posts, any category.
+  const recent = db.prepare(`
+    SELECT * FROM posts WHERE id != ?
+    ORDER BY published_at DESC, id DESC LIMIT 4
+  `).all(post.id);
+  res.render('post', { title: post.title, post, recent });
 });
 
 // Heart button: each visitor can like a post once (click again to take it back).

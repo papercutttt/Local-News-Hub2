@@ -73,7 +73,13 @@ document.addEventListener('click', function (e) {
   var copy = e.target.closest('[data-copy]');
   if (copy) {
     var url = copy.getAttribute('data-copy');
+    var note = copy.closest('.share') && copy.closest('.share').querySelector('.share-note');
     var done = function () {
+      if (note) { // the icon button in the share row: show a short message beside it instead of changing the icon
+        note.textContent = 'Link copied';
+        setTimeout(function () { note.textContent = ''; }, 1800);
+        return;
+      }
       var old = copy.textContent;
       copy.textContent = 'Link copied';
       setTimeout(function () { copy.textContent = old; var d = copy.closest('details'); if (d) d.open = false; }, 1200);

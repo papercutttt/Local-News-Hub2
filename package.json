@@ -1,0 +1,30 @@
+{
+  "name": "brookhaven-community",
+  "version": "1.0.0",
+  "description": "News, happenings and gatherings for the Brookhaven, GA community",
+  "main": "server.js",
+  "scripts": {
+    "start": "node scripts/seed.js && node server.js",
+    "seed": "node scripts/seed.js",
+    "update": "node scripts/daily-update.js",
+    "digest": "node scripts/send-digest.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "@fontsource/libre-baskerville": "^5.1.0",
+    "@fontsource/playfair-display": "^5.1.0",
+    "@fontsource/public-sans": "^5.1.0",
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.5.0",
+    "cron": "^3.1.7",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.21.0",
+    "express-session": "^1.18.0",
+    "nodemailer": "^6.9.15",
+    "rss-parser": "^3.13.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

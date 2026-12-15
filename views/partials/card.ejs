@@ -1,0 +1,18 @@
+<% const isEvent = p.category === 'gatherings'; %>
+<article class="story <%= isEvent ? 'story-event' : 'story-news' %>">
+  <a class="story-image<%= p.image_fit === 'contain' ? ' story-image-contain' : '' %>" href="/post/<%= p.slug %>" tabindex="-1" aria-hidden="true">
+    <% if (p.image_url) { %>
+      <img src="<%= p.image_url %>" alt="" loading="lazy">
+    <% } else { %>
+      <span class="story-image-empty"></span>
+    <% } %>
+  </a>
+  <% if (p.image_credit) { %><p class="credit"><%= p.image_credit %></p><% } %>
+  <h3><a href="/post/<%= p.slug %>"><%= p.title %></a></h3>
+  <p class="when"><%= when(p) %></p>
+  <% if (isEvent) { %>
+    <a class="pill" href="/post/<%= p.slug %>">View Event Details</a>
+  <% } else { %>
+    <a class="pill" href="/post/<%= p.slug %>">Learn More</a>
+  <% } %>
+</article>

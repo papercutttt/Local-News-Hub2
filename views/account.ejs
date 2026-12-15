@@ -1,0 +1,23 @@
+<%- include('partials/head') %>
+
+<section class="form-card">
+  <h1>My account</h1>
+  <p><strong><%= user.name %></strong><br><span class="muted"><%= user.email %></span></p>
+
+  <h2>The Weekly Digest</h2>
+  <% if (subscribed) { %>
+    <p>You are subscribed. The Weekly Digest arrives every Monday at <%= user.email %>.</p>
+    <form action="/account/newsletter" method="post">
+      <input type="hidden" name="action" value="unsubscribe">
+      <button type="submit" class="btn btn-outline">Unsubscribe</button>
+    </form>
+  <% } else { %>
+    <p>You are not subscribed to The Weekly Digest.</p>
+    <form action="/account/newsletter" method="post">
+      <input type="hidden" name="action" value="subscribe">
+      <button type="submit" class="btn">Subscribe to The Weekly Digest</button>
+    </form>
+  <% } %>
+</section>
+
+<%- include('partials/footer') %>

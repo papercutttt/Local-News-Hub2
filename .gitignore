@@ -1,0 +1,9 @@
+# Never put these on GitHub
+.env
+node_modules/
+community.db
+community.db-shm
+community.db-wal
+*.db
+.DS_Store
+npm-debug.log*

@@ -1,7 +1,12 @@
 <%# Views count and the heart button. There is no comment count or comment button on purpose. %>
+<%# On the post page (words: true) the views read "5 views"; on cards they show an eye icon. %>
 <span class="stat">
-  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 12S5.6 5 12 5s10.5 7 10.5 7-4.1 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>
-  <span><%= p.views %></span><span class="sr-only"> views</span>
+  <% if (typeof words !== 'undefined' && words) { %>
+    <%= p.views %> <%= p.views === 1 ? 'view' : 'views' %>
+  <% } else { %>
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 12S5.6 5 12 5s10.5 7 10.5 7-4.1 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>
+    <span><%= p.views %></span><span class="sr-only"> views</span>
+  <% } %>
 </span>
 <button type="button" class="like<%= isLiked ? ' is-liked' : '' %>" data-like="/post/<%= p.slug %>/like" aria-pressed="<%= isLiked ? 'true' : 'false' %>" aria-label="Like this post">
   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.6S3.2 15 3.2 9.4A4.7 4.7 0 0 1 12 7.1a4.7 4.7 0 0 1 8.8 2.3C20.8 15 12 20.6 12 20.6z"/></svg>
