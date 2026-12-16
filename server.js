@@ -6,6 +6,7 @@ const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs');
 const db = require('./db');
+const { parse: parseFile } = require('./lib/frontmatter');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -128,7 +129,30 @@ app.get('/', (req, res) => {
   res.render('index', { title: 'Home', wide: true, news, events });
 });
 
-app.get('/about', (req, res) => res.render('about', { title: 'About Us' }));
+/* ---------- About Us: two slides (slogan, Our journalism), then the author section ---------- */
+// The author's name, title and bio live in content/about-author.md so they can be edited without touching code.
+function loadAuthor() {
+  const fallback = { name: SITE.author, role: '', photo: '/img/author.jpg', bio: [] };
+  try {
+    const { meta, body } = parseFile(fs.readFileSync(path.join(__dirname, 'content', 'about-author.md'), 'utf8'), 'about-author.md');
+    return {
+      name: meta.name || fallback.name,
+      role: meta.role || '',
+      photo: meta.photo || fallback.photo,
+      bio: body.split(/\n\n+/).filter(Boolean)
+    };
+  } catch (e) { return fallback; }
+}
+const publicFile = (url) => !!url && fs.existsSync(path.join(__dirname, 'public', url.replace(/^\//, '')));
+app.get('/about', (req, res) => {
+  const author = loadAuthor();
+  res.render('about', {
+    title: 'About Us', wide: true, author,
+    authorPhoto: publicFile(author.photo) ? author.photo : null,
+    // Optional pictures for the two slides: drop about-1.jpg / about-2.jpg into public/img and they appear.
+    slidePhotos: [1, 2].map((n) => (publicFile(`/img/about-${n}.jpg`) ? `/img/about-${n}.jpg` : null))
+  });
+});
 
 /* ---------- News/Happenings: three tabs, each a list of posts ---------- */
 const BLOG_PER_PAGE = 12;

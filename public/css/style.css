@@ -308,6 +308,87 @@ main.wide { display: block; }
 .rcard h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .rcard-foot { display: flex; align-items: center; justify-content: space-between; margin-inline: 1.5rem; padding-block: .9rem 1rem; border-top: 1px solid #cccfca; }
 
+/* ---------- About Us: two slides, then the author ---------- */
+.about-slider { position: relative; scroll-margin-top: var(--header-h); }
+.about-slide { position: relative; display: grid; align-items: center; min-height: 28rem; padding: 4rem var(--pad) 8rem; }
+.slide-1 { background: var(--forest); color: var(--cream); }
+.slide-2 { background: var(--mint); color: var(--forest); }
+.slide-text { max-width: 78rem; margin-inline: auto; width: 100%; padding-inline: clamp(0rem, 3vw, 3rem); }
+.slide-1 h1 { font-size: clamp(2.7rem, 7.6vw, 7rem); line-height: 1.08; letter-spacing: -.02em; max-width: 11em; text-wrap: balance; }
+.slide-2 .slide-text { display: grid; gap: 2rem 4rem; grid-template-columns: 5fr 7fr; align-items: start; }
+.slide-2 h2 { font-size: clamp(2.2rem, 4.8vw, 4.2rem); line-height: 1.12; letter-spacing: -.015em; }
+.slide-2 p { font-family: var(--serif); font-size: clamp(1.2rem, 2vw, 1.75rem); line-height: 1.6; max-width: 36em; }
+.slide-photo { position: relative; min-height: 16rem; }
+.slide-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.about-slide.has-photo { grid-template-columns: 1.15fr .85fr; gap: 0; padding: 0; }
+.about-slide.has-photo .slide-text { padding: 4rem var(--pad) 8rem; margin: 0; max-width: none; }
+.about-slide.has-photo.slide-2 .slide-text { grid-template-columns: 1fr; }
+.about-slide.has-photo .slide-photo { min-height: 100%; }
+
+/* The round arrow, bottom right of each slide */
+.about-next { position: absolute; right: calc(var(--pad) + 1rem); bottom: 2.6rem; display: inline-flex; align-items: center; gap: 1.1rem; color: inherit; text-decoration: none; }
+.about-next-label { font-size: 1rem; }
+.about-next-icon { display: grid; place-items: center; width: 4.6rem; height: 4.6rem; border: 1.5px solid currentColor; border-radius: 50%; transition: background-color .2s, color .2s, transform .25s; }
+.about-next:hover .about-next-icon, .about-next:focus-visible .about-next-icon { background: var(--cream); color: var(--forest); }
+.slide-2 .about-next:hover .about-next-icon, .slide-2 .about-next:focus-visible .about-next-icon { background: var(--forest); color: var(--cream); }
+.slide-1 .about-next:hover .about-next-icon { transform: translateX(4px); }
+.slide-2 .about-next:hover .about-next-icon { transform: translateY(4px); }
+.slide-1 .about-next:focus-visible, .slide-1 :focus-visible { outline-color: var(--mint); }
+
+/* When JavaScript runs, the slides sit side by side and slide across the screen */
+.about-slider.is-slider { overflow: hidden; height: calc(100svh - var(--header-h)); min-height: 34rem; }
+.is-slider .about-track { display: flex; height: 100%; transition: transform .75s cubic-bezier(.65, 0, .25, 1); }
+.is-slider .about-slide { flex: 0 0 100%; min-height: 0; height: 100%; }
+.is-slider .about-dots { position: absolute; left: calc(var(--pad) + 3rem); bottom: 3.3rem; display: flex; gap: .7rem; z-index: 2; color: var(--cream); }
+.about-slider[data-slide='2'] .about-dots { color: var(--forest); }
+.about-dots[hidden] { display: none; }
+.about-dots button { color: inherit; width: .8rem; height: .8rem; padding: 0; border: 1.5px solid currentColor; border-radius: 50%; background: transparent; cursor: pointer; transition: background-color .2s; }
+.about-slider[data-slide='1'] .about-dots [data-dot='0'], .about-slider[data-slide='2'] .about-dots [data-dot='1'] { background: currentColor; }
+
+.author { background: var(--cream); padding: clamp(4rem, 9vw, 7.5rem) var(--pad); scroll-margin-top: var(--header-h); }
+.author-inner { display: grid; grid-template-columns: minmax(14rem, 22rem) 1fr; gap: clamp(2rem, 6vw, 5.5rem); align-items: start; max-width: 70rem; margin-inline: auto; }
+.author-portrait { position: relative; z-index: 0; aspect-ratio: 4 / 5; background: var(--moss); }
+.author-portrait::after { content: ''; position: absolute; inset: 1rem -1rem -1rem 1rem; border: 1.5px solid var(--sand); z-index: -1; }
+.author-portrait img { width: 100%; height: 100%; object-fit: cover; }
+.author-initials { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-weight: 700; font-size: 5rem; color: var(--mint); }
+.author-text h2 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.15; margin-bottom: 1.8rem; }
+.author-name { font-family: var(--serif); font-weight: 700; font-size: 1.4rem; }
+.author-role { margin-top: .2rem; color: var(--moss); }
+.author-bio { margin-top: 1.8rem; max-width: 40rem; font-size: 1.1rem; line-height: 1.75; }
+.author-bio p + p { margin-top: 1.2em; }
+.author-bio strong { font-weight: 600; }
+
+.how { background: var(--stone); padding: clamp(3.5rem, 7vw, 5.5rem) var(--pad); }
+.how-inner { max-width: 70rem; margin-inline: auto; }
+.how h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); margin-bottom: 2.4rem; }
+.how-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin: 0 0 3rem; padding: 0; list-style: none; }
+.how-list li { padding-top: 1.1rem; border-top: 2px solid var(--moss); }
+.how-list h3 { font-size: 1.15rem; margin-bottom: .6rem; }
+.how-list p { line-height: 1.65; }
+.how-contact a { font-weight: 600; }
+
+@media (min-width: 901px) {
+  /* with a photo on the right, keep the arrow on the text side so it stays readable */
+  .about-slide.has-photo .about-next { right: calc(42.5% + var(--pad)); }
+}
+@media (max-width: 900px) {
+  .slide-2 .slide-text { grid-template-columns: 1fr; }
+  .about-slide.has-photo { grid-template-columns: 1fr; grid-template-rows: 34% 1fr; }
+  .about-slide.has-photo .slide-photo { order: -1; min-height: 0; }
+  .about-slide.has-photo .slide-text { padding: 2rem var(--pad) 7rem; align-self: center; }
+  .author-inner { grid-template-columns: 1fr; max-width: 34rem; }
+  .author-portrait { max-width: 18rem; }
+  .how-list { grid-template-columns: 1fr; gap: 1.8rem; }
+}
+@media (max-width: 760px) {
+  .about-next { right: var(--pad); bottom: 1.6rem; gap: .8rem; }
+  .about-next-icon { width: 3.6rem; height: 3.6rem; }
+  .is-slider .about-dots { left: var(--pad); bottom: 2.7rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-slider .about-track { transition: none; }
+}
+
 /* ---------- Tablet and phone ---------- */
 @media (max-width: 960px) {
   .story-grid, .blog-grid { grid-template-columns: repeat(2, 1fr); }

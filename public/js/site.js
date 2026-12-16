@@ -92,3 +92,58 @@ document.addEventListener('click', function (e) {
 document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape') document.querySelectorAll('details.more[open]').forEach(function (d) { d.open = false; });
 });
+
+
+// ---- About Us: the arrow moves to the next slide; on the last slide it scrolls down to the author ----
+(function () {
+  var slider = document.querySelector('[data-slider]');
+  if (!slider) return;
+  var slides = Array.prototype.slice.call(slider.querySelectorAll('.about-slide'));
+  var track = slider.querySelector('.about-track');
+  var dots = slider.querySelectorAll('[data-dot]');
+  var dotBox = slider.querySelector('.about-dots');
+  var current = 0;
+
+  slider.classList.add('is-slider');
+  if (dotBox) dotBox.hidden = false;
+
+  function go(n, moveFocus) {
+    current = Math.max(0, Math.min(slides.length - 1, n));
+    slider.setAttribute('data-slide', String(current + 1));
+    track.style.transform = 'translateX(-' + current * 100 + '%)';
+    slides.forEach(function (slide, i) {
+      slide.setAttribute('aria-hidden', i === current ? 'false' : 'true');
+      slide.inert = i !== current; // hidden slides cannot be tabbed into
+    });
+    dots.forEach(function (d, i) { if (i === current) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+    if (moveFocus) {
+      var arrow = slides[current].querySelector('[data-next]');
+      if (arrow) arrow.focus({ preventScroll: true });
+    }
+  }
+  go(0, false);
+
+  // Arrows: on every slide but the last they slide across; on the last one they follow their link down the page.
+  slider.addEventListener('click', function (e) {
+    var arrow = e.target.closest('[data-next]');
+    if (arrow && current < slides.length - 1) { e.preventDefault(); go(current + 1, true); return; }
+    var dot = e.target.closest('[data-dot]');
+    if (dot) go(parseInt(dot.getAttribute('data-dot'), 10), true);
+  });
+
+  // Keyboard: left and right arrow keys while the slider has focus.
+  slider.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') go(current + 1, true);
+    if (e.key === 'ArrowLeft') go(current - 1, true);
+  });
+
+  // Touch: swipe left or right.
+  var startX = null;
+  slider.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; }, { passive: true });
+  slider.addEventListener('touchend', function (e) {
+    if (startX === null) return;
+    var dx = e.changedTouches[0].clientX - startX;
+    startX = null;
+    if (Math.abs(dx) > 50) go(current + (dx < 0 ? 1 : -1), false);
+  });
+})();

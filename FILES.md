@@ -20,13 +20,19 @@ A plain-language guide to the Local News Hub website. Folders are in **bold**.
 - `public-hearings-town-hall-proposed-2027-budget.md`, `marta-brookhaven-station-evacuated-electrical-fire.md`, `cross-keys-high-school-lockdown-triggered-by-tip.md` – the three finished posts.
 - `plaza-fiesta-thanksgiving-celebration.md`, `light-up-brookhaven-annual-tree-lighting.md`, `mayors-town-hall-meeting.md` – image only for now. **Paste your story text under the second `---` line and save.**
 
+- `about-author.md` – The **About the Author** section on the About Us page. Top lines: your name, your title (`role:`) and optional `photo:`. Under the second `---`: your bio (a blank line starts a new paragraph).
+
+## **lib/** – small shared helpers
+
+- `frontmatter.js` – Reads the top lines (between the `---` marks) of the files in `content/`. Used by the posts and the About page. You don't need to edit it.
+
 ## **views/** – the pages people see (HTML with small blanks filled in by the server)
 
 - `index.ejs` – Homepage: hero, Latest Community News, Local Happenings & Town Gatherings, The Weekly Digest.
 - `blog.ejs` – The News/Happenings page with the three tabs (All Posts, All Happenings/Gatherings posts, All News Posts).
 - `post.ejs` – One post: author line, title, "Updated", picture and credit, "Published" line, story, share icons, views, heart, Recent Posts.
 - `search.ejs` – Search results.
-- `about.ejs` – About Us (still a placeholder until you send the design).
+- `about.ejs` – About Us: slide 1 "Reporting for Our Community", an arrow to slide 2 "Our journalism", an arrow down to About the Author, then a short "How we report" section. Change the slide words here.
 - `signup.ejs`, `login.ejs`, `account.ejs` – Create an account, log in, and the account page (newsletter on/off).
 - `message.ejs` – Simple message page (for example, unsubscribed).
 
@@ -52,7 +58,8 @@ A plain-language guide to the Local News Hub website. Folders are in **bold**.
   - `hero-band.png`, `hero-right.png` – Homepage top images.
   - `news-hearings.jpg`, `news-marta.jpg`, `news-crosskeys.jpg` – News post photos.
   - `event-plaza.jpg`, `event-park.jpg`, `event-mayor.jpg` – Gathering photos.
-  - Optional: add `author.jpg` here to show a photo instead of the initials "AN".
+  - Optional: `author.jpg` – your photo for About the Author (shows instead of the initials "AN").
+  - Optional: `about-1.jpg` and `about-2.jpg` – a photo on the right side of About Us slide 1 and slide 2. Leave them out for the text-only look.
 
 ## **scripts/** – commands that run behind the scenes
 

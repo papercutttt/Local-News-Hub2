@@ -11,18 +11,12 @@ const db = require('../db');
 
 const DIR = path.join(__dirname, '..', 'content', 'posts');
 
-// A post file is a few "key: value" lines between two --- lines, then the story text.
+const { parse: parseFile } = require('../lib/frontmatter');
+
 function parse(file) {
-  const raw = fs.readFileSync(path.join(DIR, file), 'utf8').replace(/\r\n/g, '\n');
-  const m = raw.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
-  if (!m) throw new Error(`${file}: the top of the file must be between two --- lines`);
-  const meta = {};
-  m[1].split('\n').forEach((line) => {
-    const i = line.indexOf(':');
-    if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim();
-  });
+  const { meta, body } = parseFile(fs.readFileSync(path.join(DIR, file), 'utf8'), file);
   ['title', 'category', 'published'].forEach((k) => { if (!meta[k]) throw new Error(`${file}: "${k}:" is missing`); });
-  return { slug: file.replace(/\.md$/, ''), meta, body: m[2].trim() };
+  return { slug: file.replace(/\.md$/, ''), meta, body };
 }
 
 const normalizeDate = (s) => (s ? (s.length <= 10 ? s + ' 00:00:00' : s.length === 16 ? s + ':00' : s) : null);
