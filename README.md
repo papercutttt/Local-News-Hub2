@@ -81,6 +81,12 @@ Views are counted once per visitor session when a post page opens. Hearts can be
 
 `FILES.md` explains every file.
 
+## See the website from GitHub (Codespaces)
+
+1. On the repo page click the green **Code** button, then the **Codespaces** tab, then **Create codespace on main**.
+2. Wait about a minute. It installs everything and starts the site, then opens it in a new browser tab. If no tab opens, open the **Ports** tab at the bottom and click the globe next to port 3000.
+3. The preview stops when you close the codespace. To keep the site online for everyone, use a host such as Render (see below).
+
 ## Putting it on GitHub
 
 - Upload everything in this folder **except** `node_modules`, `community.db` and `.env` (`.gitignore` already skips them). `.gitignore` starts with a dot, so on a Mac press Cmd+Shift+. in Finder to see it, or use **Add file → Create new file** on GitHub and paste its contents.
