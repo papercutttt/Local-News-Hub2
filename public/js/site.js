@@ -105,7 +105,9 @@ document.addEventListener('keydown', function (e) {
   var arrow = stage.querySelector('[data-next]');
   var last = panes.length - 1;
   var state = 0;
-  var lockUntil = 0;       // ignore extra input while a change is still animating
+  var lockUntil = 0;       // a short pause after a change so one flick cannot jump two screens
+  var pending = 0;         // one scroll that arrived during that pause, played as soon as it ends
+  var pendingTimer = null;
   var lastWheel = 0;       // time of the previous wheel event
   var swallow = false;     // the rest of a trackpad swipe that already moved the stage
   var blocked = false;     // a swipe that started down the page never steps the stage when it reaches the top
@@ -136,8 +138,19 @@ document.addEventListener('keydown', function (e) {
     }
     root.classList.toggle('stage-locked', (state < last || holdLock) && canLock());
   }
+  var LOCK_MS = 420;
   function step(dir) {
-    lockUntil = performance.now() + 1000;
+    var now = performance.now();
+    if (now < lockUntil) {                       // too soon: remember it and play it when the pause ends
+      pending = dir;
+      if (!pendingTimer) pendingTimer = setTimeout(function () {
+        pendingTimer = null;
+        var d = pending; pending = 0;
+        if (d && ((d > 0 && state < last) || (d < 0 && state > 0 && window.scrollY <= 0))) step(d);
+      }, lockUntil - now);
+      return;
+    }
+    lockUntil = now + LOCK_MS;
     set(state + dir);
   }
   set(location.hash === '#author' ? last : 0);
@@ -146,7 +159,6 @@ document.addEventListener('keydown', function (e) {
 
   // The arrow moves to the next screen; on the last screen it follows its link and scrolls down.
   if (arrow) arrow.addEventListener('click', function (e) {
-    if (performance.now() < lockUntil) { e.preventDefault(); return; }
     if (state < last) { e.preventDefault(); step(1); }
   });
 
@@ -162,7 +174,7 @@ document.addEventListener('keydown', function (e) {
     e.preventDefault();
     if (swallow) return;
     swallow = true;
-    if (now >= lockUntil) step(dir);
+    step(dir);
   }, { passive: false });
 
   // Touch: swipe up for the next screen, swipe down to go back (from the top of the page)
@@ -177,7 +189,7 @@ document.addEventListener('keydown', function (e) {
     e.preventDefault();
     handled = true;
     holdLock = true;
-    if (performance.now() >= lockUntil) step(dir); else set(state);
+    step(dir);
   }, { passive: false });
   window.addEventListener('touchend', function () { startY = null; handled = false; if (holdLock) { holdLock = false; set(state); } }, { passive: true });
   window.addEventListener('touchcancel', function () { startY = null; handled = false; if (holdLock) { holdLock = false; set(state); } }, { passive: true });
@@ -191,6 +203,6 @@ document.addEventListener('keydown', function (e) {
     var dir = ['ArrowDown', 'PageDown', ' ', 'End'].indexOf(e.key) > -1 ? 1 : ['ArrowUp', 'PageUp', 'Home'].indexOf(e.key) > -1 ? -1 : 0;
     if (!dir || !canStep(dir)) return;
     e.preventDefault();
-    if (performance.now() >= lockUntil) step(dir);
+    step(dir);
   });
 })();
