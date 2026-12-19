@@ -1,78 +1,80 @@
 <%- include('partials/head') %>
 
-<%# Slide 1 -> arrow -> slide 2 -> arrow -> scrolls down to "About the Author". Without JavaScript the slides stack and the arrows are plain links. %>
-<section class="about-slider" data-slider data-slide="1" aria-roledescription="carousel" aria-label="About Local News Hub">
-  <div class="about-track">
-
-    <article class="about-slide slide-1<%= slidePhotos[0] ? ' has-photo' : '' %>" id="slide-1" aria-roledescription="slide" aria-label="1 of 2">
-      <div class="slide-text">
-        <h1>Reporting for Our Community</h1>
-      </div>
-      <% if (slidePhotos[0]) { %><div class="slide-photo"><img src="<%= slidePhotos[0] %>" alt=""></div><% } %>
-      <a class="about-next" href="#slide-2" data-next>
-        <span class="about-next-label">Our journalism</span>
-        <span class="about-next-icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg></span>
-      </a>
-    </article>
-
-    <article class="about-slide slide-2<%= slidePhotos[1] ? ' has-photo' : '' %>" id="slide-2" aria-roledescription="slide" aria-label="2 of 2">
-      <div class="slide-text">
-        <h2>Our journalism</h2>
-        <p>Local News Hub is an independent news source for Brookhaven. We cover the decisions being made around town, the local news, events, and happenings around the community.</p>
-      </div>
-      <% if (slidePhotos[1]) { %><div class="slide-photo"><img src="<%= slidePhotos[1] %>" alt=""></div><% } %>
-      <a class="about-next" href="#author" data-next>
-        <span class="about-next-label">About the author</span>
-        <span class="about-next-icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17M6 14l6 6 6-6"/></svg></span>
-      </a>
-    </article>
-
+<%# Full-screen opening. The arrow (or the mouse wheel) steps through three screens; from the last one it scrolls down to "About the Author". %>
+<%# Without JavaScript the three screens simply stack and the photos and arrow are hidden. %>
+<section class="stage" data-stage data-state="0" aria-label="About Local News Hub">
+  <div class="stage-photos" aria-hidden="true">
+    <div class="photo-set set-1">
+      <% stage.photos1.forEach(function (src, i) { %><img class="tile t<%= i + 1 %>" src="<%= src %>" alt="" decoding="async"><% }) %>
+    </div>
+    <div class="photo-set set-2">
+      <% stage.photos2.forEach(function (src, i) { %><img class="tile t<%= i + 1 %>" src="<%= src %>" alt="" decoding="async"><% }) %>
+    </div>
   </div>
-  <div class="about-dots" role="group" aria-label="Choose a slide" hidden>
-    <button type="button" data-dot="0" aria-label="Show slide 1 of 2"></button>
-    <button type="button" data-dot="1" aria-label="Show slide 2 of 2"></button>
+
+  <div class="stage-text" aria-live="polite">
+    <div class="pane pane-0">
+      <h1><%= stage.slogan %></h1>
+    </div>
+    <div class="pane pane-1" id="our-journalism">
+      <h2><%= stage.title %></h2>
+      <p><%= stage.text %></p>
+    </div>
+    <% if (stage.more) { %>
+      <div class="pane pane-2" id="more-about">
+        <p><%= stage.more %></p>
+        <% if (stage.note) { %><p class="note"><%= stage.note %></p><% } %>
+      </div>
+    <% } %>
   </div>
+
+  <a class="stage-arrow" href="#our-journalism" data-next aria-label="Next">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+  </a>
 </section>
 
 <section class="author" id="author" aria-labelledby="author-h">
-  <div class="author-inner">
-    <div class="author-portrait">
-      <% if (authorPhoto) { %>
-        <img src="<%= authorPhoto %>" alt="Portrait of <%= author.name %>">
-      <% } else { %>
-        <span class="author-initials" aria-hidden="true"><%= initials(author.name) %></span>
-      <% } %>
-    </div>
-    <div class="author-text">
-      <h2 id="author-h">About the Author</h2>
-      <p class="author-name"><%= author.name %></p>
-      <% if (author.role) { %><p class="author-role"><%= author.role %></p><% } %>
-      <div class="author-bio">
-        <% author.bio.forEach(function (para) { %><p><%- richText(para) %></p><% }) %>
+  <div class="split">
+    <h2 id="author-h">About the Author</h2>
+    <div class="author-body">
+      <div class="author-portrait">
+        <% if (authorPhoto) { %>
+          <img src="<%= authorPhoto %>" alt="Portrait of <%= author.name %>">
+        <% } else { %>
+          <span class="author-initials" aria-hidden="true"><%= initials(author.name) %></span>
+        <% } %>
+      </div>
+      <div class="author-text">
+        <p class="author-name"><%= author.name %></p>
+        <% if (author.role) { %><p class="author-role"><%= author.role %></p><% } %>
+        <div class="author-bio">
+          <% author.bio.forEach(function (para) { %><p><%- richText(para) %></p><% }) %>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<%# A short extra section about how the site works, placed after the author as requested. %>
 <section class="how" aria-labelledby="how-h">
-  <div class="how-inner">
+  <div class="split">
     <h2 id="how-h">How we report</h2>
-    <ul class="how-list">
-      <li>
-        <h3>In our own words</h3>
-        <p>When a story first appeared somewhere else, we rewrite it in our own wording and link back to the original source.</p>
-      </li>
-      <li>
-        <h3>Credit where it is due</h3>
-        <p>Every photo carries a credit line naming who took it or shared it.</p>
-      </li>
-      <li>
-        <h3>Built for Brookhaven</h3>
-        <p>News, local happenings, and town gatherings, together in one place for the people who live here.</p>
-      </li>
-    </ul>
-    <p class="how-contact">Have a tip or an event we should know about? Write to <a href="mailto:<%= site.email %>"><%= site.email %></a>.</p>
+    <div>
+      <ul class="how-list">
+        <li>
+          <h3>In our own words</h3>
+          <p>When a story first appeared somewhere else, we rewrite it in our own wording and link back to the original source.</p>
+        </li>
+        <li>
+          <h3>Credit where it is due</h3>
+          <p>Every photo carries a credit line naming who took it or shared it.</p>
+        </li>
+        <li>
+          <h3>Built for Brookhaven</h3>
+          <p>News, local happenings, and town gatherings, together in one place for the people who live here.</p>
+        </li>
+      </ul>
+      <p class="how-contact">Have a tip or an event we should know about? Write to <a href="mailto:<%= site.email %>"><%= site.email %></a>.</p>
+    </div>
   </div>
 </section>
 

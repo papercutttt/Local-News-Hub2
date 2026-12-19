@@ -20,6 +20,7 @@ A plain-language guide to the Local News Hub website. Folders are in **bold**.
 - `public-hearings-town-hall-proposed-2027-budget.md`, `marta-brookhaven-station-evacuated-electrical-fire.md`, `cross-keys-high-school-lockdown-triggered-by-tip.md` – the three finished posts.
 - `plaza-fiesta-thanksgiving-celebration.md`, `light-up-brookhaven-annual-tree-lighting.md`, `mayors-town-hall-meeting.md` – image only for now. **Paste your story text under the second `---` line and save.**
 
+- `about-slides.md` – The full-screen opening on the About Us page. Top lines: the slogan, the "Our journalism" title and paragraph, an optional third screen (`more:` and `note:`), and which pictures float around the screen (`photos1:` and `photos2:`, up to 7 each). Delete the `more:` line to have only two screens.
 - `about-author.md` – The **About the Author** section on the About Us page. Top lines: your name, your title (`role:`) and optional `photo:`. Under the second `---`: your bio (a blank line starts a new paragraph).
 
 ## **lib/** – small shared helpers
@@ -32,7 +33,7 @@ A plain-language guide to the Local News Hub website. Folders are in **bold**.
 - `blog.ejs` – The News/Happenings page with the three tabs (All Posts, All Happenings/Gatherings posts, All News Posts).
 - `post.ejs` – One post: author line, title, "Updated", picture and credit, "Published" line, story, share icons, views, heart, Recent Posts.
 - `search.ejs` – Search results.
-- `about.ejs` – About Us: slide 1 "Reporting for Our Community", an arrow to slide 2 "Our journalism", an arrow down to About the Author, then a short "How we report" section. Change the slide words here.
+- `about.ejs` – About Us: a full-screen dark opening with floating photos. The round arrow (or the mouse wheel) moves through the slogan, "Our journalism" and a third screen, then scrolls down to About the Author and "How we report". The words come from `content/about-slides.md`.
 - `signup.ejs`, `login.ejs`, `account.ejs` – Create an account, log in, and the account page (newsletter on/off).
 - `message.ejs` – Simple message page (for example, unsubscribed).
 
@@ -59,7 +60,7 @@ A plain-language guide to the Local News Hub website. Folders are in **bold**.
   - `news-hearings.jpg`, `news-marta.jpg`, `news-crosskeys.jpg` – News post photos.
   - `event-plaza.jpg`, `event-park.jpg`, `event-mayor.jpg` – Gathering photos.
   - Optional: `author.jpg` – your photo for About the Author (shows instead of the initials "AN").
-  - Optional: `about-1.jpg` and `about-2.jpg` – a photo on the right side of About Us slide 1 and slide 2. Leave them out for the text-only look.
+  - Pictures for the About Us opening: save them here, then list their names in `content/about-slides.md` (for example `/img/about-1.jpg`).
 
 ## **scripts/** – commands that run behind the scenes
 

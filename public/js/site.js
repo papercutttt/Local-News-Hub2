@@ -94,56 +94,84 @@ document.addEventListener('keydown', function (e) {
 });
 
 
-// ---- About Us: the arrow moves to the next slide; on the last slide it scrolls down to the author ----
+// ---- About Us: the arrow, the mouse wheel and a swipe step through the full-screen opening, then scroll to the author ----
 (function () {
-  var slider = document.querySelector('[data-slider]');
-  if (!slider) return;
-  var slides = Array.prototype.slice.call(slider.querySelectorAll('.about-slide'));
-  var track = slider.querySelector('.about-track');
-  var dots = slider.querySelectorAll('[data-dot]');
-  var dotBox = slider.querySelector('.about-dots');
-  var current = 0;
+  var stage = document.querySelector('[data-stage]');
+  if (!stage) return;
+  var panes = Array.prototype.slice.call(stage.querySelectorAll('.pane'));
+  var arrow = stage.querySelector('[data-next]');
+  var last = panes.length - 1;
+  var state = 0;
+  var lockUntil = 0;       // ignore extra input while a change is still animating
+  var lastWheel = 0;       // time of the previous wheel event
+  var swallow = false;     // true while the tail of a trackpad swipe that already moved the stage is still arriving
+  var links = ['#our-journalism', '#more-about']; // where the arrow points on each screen before the last
 
-  slider.classList.add('is-slider');
-  if (dotBox) dotBox.hidden = false;
+  stage.classList.add('is-stage');
 
-  function go(n, moveFocus) {
-    current = Math.max(0, Math.min(slides.length - 1, n));
-    slider.setAttribute('data-slide', String(current + 1));
-    track.style.transform = 'translateX(-' + current * 100 + '%)';
-    slides.forEach(function (slide, i) {
-      slide.setAttribute('aria-hidden', i === current ? 'false' : 'true');
-      slide.inert = i !== current; // hidden slides cannot be tabbed into
+  function set(n) {
+    state = Math.max(0, Math.min(last, n));
+    stage.setAttribute('data-state', String(state));
+    panes.forEach(function (p, i) {
+      p.classList.toggle('is-active', i === state);
+      p.classList.toggle('is-past', i < state);
+      p.setAttribute('aria-hidden', i === state ? 'false' : 'true');
+      p.inert = i !== state;
     });
-    dots.forEach(function (d, i) { if (i === current) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
-    if (moveFocus) {
-      var arrow = slides[current].querySelector('[data-next]');
-      if (arrow) arrow.focus({ preventScroll: true });
+    if (arrow) {
+      // On the last screen the arrow is a normal link down to the author.
+      arrow.setAttribute('href', state === last ? '#author' : links[state]);
+      arrow.setAttribute('aria-label', state === last ? 'Continue to About the Author' : 'Next');
     }
   }
-  go(0, false);
+  function step(dir) {
+    lockUntil = performance.now() + 1000;
+    set(state + dir);
+  }
+  set(location.hash === '#author' ? last : 0);
 
-  // Arrows: on every slide but the last they slide across; on the last one they follow their link down the page.
-  slider.addEventListener('click', function (e) {
-    var arrow = e.target.closest('[data-next]');
-    if (arrow && current < slides.length - 1) { e.preventDefault(); go(current + 1, true); return; }
-    var dot = e.target.closest('[data-dot]');
-    if (dot) go(parseInt(dot.getAttribute('data-dot'), 10), true);
+  // The arrow moves to the next screen; on the last screen it follows its link and scrolls down.
+  if (arrow) arrow.addEventListener('click', function (e) {
+    if (performance.now() < lockUntil) { e.preventDefault(); return; }
+    if (state < last) { e.preventDefault(); step(1); }
   });
 
-  // Keyboard: left and right arrow keys while the slider has focus.
-  slider.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowRight') go(current + 1, true);
-    if (e.key === 'ArrowLeft') go(current - 1, true);
-  });
+  // Mouse wheel / trackpad: only while the opening fills the top of the page.
+  window.addEventListener('wheel', function (e) {
+    var now = performance.now();
+    var gap = now - lastWheel;
+    lastWheel = now;
+    if (e.ctrlKey || window.scrollY > 2) { swallow = false; return; }
+    if (gap > 140) swallow = false;          // a new gesture began
+    if (swallow) { e.preventDefault(); return; }
+    if (Math.abs(e.deltaY) < 4) return;
+    var dir = e.deltaY > 0 ? 1 : -1;
+    var canStep = (dir > 0 && state < last) || (dir < 0 && state > 0);
+    if (!canStep) return;                    // last screen + scroll down: the page scrolls normally
+    e.preventDefault();
+    swallow = true;
+    if (now >= lockUntil) step(dir);
+  }, { passive: false });
 
-  // Touch: swipe left or right.
-  var startX = null;
-  slider.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; }, { passive: true });
-  slider.addEventListener('touchend', function (e) {
-    if (startX === null) return;
-    var dx = e.changedTouches[0].clientX - startX;
-    startX = null;
-    if (Math.abs(dx) > 50) go(current + (dx < 0 ? 1 : -1), false);
+  // Touch: swipe up for the next screen, swipe down to go back (only while the page is at the top).
+  var startY = null;
+  window.addEventListener('touchstart', function (e) { startY = e.touches[0].clientY; }, { passive: true });
+  window.addEventListener('touchmove', function (e) {
+    if (startY === null || window.scrollY > 2) return;
+    var dy = e.touches[0].clientY - startY;
+    var dir = dy < -40 ? 1 : dy > 40 ? -1 : 0;
+    if (!dir) return;
+    var canStep = (dir > 0 && state < last) || (dir < 0 && state > 0);
+    if (!canStep) return;
+    e.preventDefault();
+    startY = null;
+    if (performance.now() >= lockUntil) step(dir);
+  }, { passive: false });
+  window.addEventListener('touchend', function () { startY = null; }, { passive: true });
+
+  // Keyboard: with the arrow focused, Up and Down keys go back and forward.
+  stage.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' && state < last) { e.preventDefault(); step(1); }
+    if (e.key === 'ArrowUp' && state > 0) { e.preventDefault(); step(-1); }
   });
 })();

@@ -129,7 +129,7 @@ app.get('/', (req, res) => {
   res.render('index', { title: 'Home', wide: true, news, events });
 });
 
-/* ---------- About Us: two slides (slogan, Our journalism), then the author section ---------- */
+/* ---------- About Us: a full-screen opening that steps through 3 screens, then the author section ---------- */
 // The author's name, title and bio live in content/about-author.md so they can be edited without touching code.
 function loadAuthor() {
   const fallback = { name: SITE.author, role: '', photo: '/img/author.jpg', bio: [] };
@@ -144,13 +144,28 @@ function loadAuthor() {
   } catch (e) { return fallback; }
 }
 const publicFile = (url) => !!url && fs.existsSync(path.join(__dirname, 'public', url.replace(/^\//, '')));
+// The full-screen opening (slogan, "Our journalism", photos) is edited in content/about-slides.md.
+function loadStage() {
+  const d = {
+    slogan: 'Reporting for Our Community', title: 'Our journalism',
+    text: 'Local News Hub is an independent news source for Brookhaven. We cover the decisions being made around town, the local news, events, and happenings around the community.',
+    more: '', note: '', photos1: [], photos2: []
+  };
+  try {
+    const { meta } = parseFile(fs.readFileSync(path.join(__dirname, 'content', 'about-slides.md'), 'utf8'), 'about-slides.md');
+    const list = (v) => (v || '').split(',').map((x) => x.trim()).filter(publicFile).slice(0, 7);
+    return {
+      slogan: meta.slogan || d.slogan, title: meta.title || d.title, text: meta.text || d.text,
+      more: meta.more || '', note: meta.note || '',
+      photos1: list(meta.photos1), photos2: list(meta.photos2)
+    };
+  } catch (e) { return d; }
+}
 app.get('/about', (req, res) => {
   const author = loadAuthor();
   res.render('about', {
-    title: 'About Us', wide: true, author,
-    authorPhoto: publicFile(author.photo) ? author.photo : null,
-    // Optional pictures for the two slides: drop about-1.jpg / about-2.jpg into public/img and they appear.
-    slidePhotos: [1, 2].map((n) => (publicFile(`/img/about-${n}.jpg`) ? `/img/about-${n}.jpg` : null))
+    title: 'About Us', wide: true, author, stage: loadStage(),
+    authorPhoto: publicFile(author.photo) ? author.photo : null
   });
 });
 
