@@ -320,7 +320,7 @@ main.wide { display: block; }
 /* With JavaScript: one full-screen stage; the three text panes and two photo sets sit on top of each other */
 /* The page is long: this tall "runway" is what you scroll through, and the stage stays pinned to the screen while you do.
    How far you have scrolled decides which screen shows (the script writes it into --f: 0, 1 or 2, and in between while moving). */
-.stage-runway.is-runway { --per-screen: 125vh; height: calc(100vh + (var(--screens) - 1) * var(--per-screen)); height: calc(100svh + (var(--screens) - 1) * var(--per-screen)); margin-top: calc(var(--header-h) * -1); }
+.stage-runway.is-runway { --per-screen: 250vh; height: calc(100vh + (var(--screens) - 1) * var(--per-screen)); height: calc(100svh + (var(--screens) - 1) * var(--per-screen)); margin-top: calc(var(--header-h) * -1); }
 .stage.is-stage { position: sticky; top: 0; height: 100vh; height: 100svh; --f: 0; --e1: clamp(0, var(--f), 1); }
 /* The header stays on top; everything inside the stage is laid out in the space below it */
 .is-stage .stage-photos { position: absolute; inset: var(--header-h) 0 0 0; }
