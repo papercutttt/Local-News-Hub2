@@ -318,9 +318,14 @@ main.wide { display: block; }
 .pane .note { margin-top: 1.2rem; font-size: .85rem; line-height: 1.5; color: rgba(249, 247, 242, .55); }
 
 /* With JavaScript: one full-screen stage; the three text panes and two photo sets sit on top of each other */
-.stage.is-stage { height: calc(100svh - var(--header-h)); min-height: 36rem; }
-.is-stage .stage-photos { position: absolute; inset: 0; }
-.is-stage .stage-text { position: absolute; z-index: 2; left: 0; right: 0; top: 13%; height: 28%; padding: 0; }
+.stage.is-stage { height: 100vh; height: 100dvh; margin-top: calc(var(--header-h) * -1); }
+/* The header stays on top; everything inside the stage is laid out in the space below it */
+/* While the opening is still stepping through its screens the page does not scroll: the wheel, keys and swipes are
+   handled by the script on a computer, and a touch screen also has its scrolling switched off. */
+html.stage-locked { overscroll-behavior: none; }
+@media (pointer: coarse) { html.stage-locked, html.stage-locked body { overflow: hidden; } }
+.is-stage .stage-photos { position: absolute; inset: var(--header-h) 0 0 0; }
+.is-stage .stage-text { position: absolute; z-index: 2; left: 0; right: 0; top: calc(var(--header-h) + (100% - var(--header-h)) * .13); height: calc((100% - var(--header-h)) * .28); padding: 0; }
 .is-stage .pane { position: absolute; left: clamp(1.25rem, 6vw, 6rem); right: clamp(1.25rem, 6vw, 6rem); top: 0; margin: 0; max-width: none; opacity: 0; transform: translateX(2.4rem); filter: blur(7px); pointer-events: none;
   transition: opacity .9s ease, transform 1.1s cubic-bezier(.6, 0, .2, 1), filter .9s ease; }
 .is-stage .pane.is-past { transform: translateX(-2.4rem); }
@@ -334,7 +339,7 @@ main.wide { display: block; }
 
 /* The round arrow, always in the same place */
 .stage-arrow { display: none; }
-.is-stage .stage-arrow { position: absolute; z-index: 3; left: 50%; top: 46%; translate: -50% 0; display: grid; place-items: center; width: 3.7rem; height: 3.7rem; border: 1px solid rgba(249, 247, 242, .55); border-radius: 50%; color: var(--cream); background: rgba(26, 46, 38, .35); transition: background-color .25s, border-color .25s; }
+.is-stage .stage-arrow { position: absolute; z-index: 3; left: 50%; top: calc(var(--header-h) + (100% - var(--header-h)) * .46); translate: -50% 0; display: grid; place-items: center; width: 3.7rem; height: 3.7rem; border: 1px solid rgba(249, 247, 242, .55); border-radius: 50%; color: var(--cream); background: rgba(26, 46, 38, .35); transition: background-color .25s, border-color .25s; }
 .is-stage .stage-arrow:hover { background: rgba(249, 247, 242, .28); border-color: var(--cream); }
 .is-stage .stage-arrow:focus-visible { outline-color: var(--mint); }
 .is-stage .stage-arrow svg { transition: transform .25s; }
@@ -391,8 +396,8 @@ main.wide { display: block; }
   .how-list { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
-  .is-stage .stage-text { top: 11%; height: 34%; }
-  .is-stage .stage-arrow { top: 50%; width: 3.3rem; height: 3.3rem; }
+  .is-stage .stage-text { top: calc(var(--header-h) + (100% - var(--header-h)) * .11); height: calc((100% - var(--header-h)) * .34); }
+  .is-stage .stage-arrow { top: calc(var(--header-h) + (100% - var(--header-h)) * .5); width: 3.3rem; height: 3.3rem; }
   .pane p { line-height: 1.55; }
   /* wider photos on a narrow screen so they do not turn into thin strips */
   .set-1 .t1 { left: -10%; top: 0; width: 55%; height: 40%; }
@@ -409,6 +414,12 @@ main.wide { display: block; }
   .set-2 .t5 { left: 4%; top: 68%; width: 34%; height: 36%; }
   .set-2 .t6 { left: 36%; top: 74%; width: 44%; height: 28%; }
   .set-2 .t7 { left: 70%; top: 64%; width: 32%; height: 20%; }
+}
+@media (max-height: 520px) {
+  .stage.is-stage { height: 32rem; margin-top: 0; }
+  .is-stage .stage-photos { inset: 0; }
+  .is-stage .stage-text { top: 12%; height: 30%; }
+  .is-stage .stage-arrow { top: 46%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .is-stage .pane, .tile { transition-duration: .01s; }
