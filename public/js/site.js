@@ -94,115 +94,80 @@ document.addEventListener('keydown', function (e) {
 });
 
 
-// ---- About Us: a full-screen opening that holds the page still while it steps through its screens ----
-// Mouse wheel, trackpad, swipe, keys and the arrow all move to the next screen. After the last screen the page scrolls normally
-// to About the Author. Scrolling back up to the very top steps back through the screens.
+// ---- About Us: scroll-driven opening ----
+// The opening is a tall stretch of page with the screen pinned inside it. How far you have scrolled through that stretch
+// decides what shows: the first words and photos, then "Our journalism", then the third screen. Everything glides with
+// your scroll (and back again when you scroll up). When the stretch ends, the page carries on to About the Author.
 (function () {
+  var runway = document.querySelector('[data-runway]');
   var stage = document.querySelector('[data-stage]');
-  if (!stage) return;
-  var root = document.documentElement;
+  if (!runway || !stage) return;
   var panes = Array.prototype.slice.call(stage.querySelectorAll('.pane'));
   var arrow = stage.querySelector('[data-next]');
-  var last = panes.length - 1;
-  var state = 0;
-  var lockUntil = 0;       // a short pause after a change so one flick cannot jump two screens
-  var pending = 0;         // one scroll that arrived during that pause, played as soon as it ends
-  var pendingTimer = null;
-  var lastWheel = 0;       // time of the previous wheel event
-  var swallow = false;     // the rest of a trackpad swipe that already moved the stage
-  var blocked = false;     // a swipe that started down the page never steps the stage when it reaches the top
-  var holdLock = false;    // keep the page still until a swipe that just moved the stage is over
-  var links = ['#our-journalism', '#more-about']; // where the arrow points on each screen before the last
+  var n = panes.length;
+  if (n < 2) return;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var HOLD = 0.16;     // share of each stretch where the screen simply rests before the next one starts moving
+  var SMOOTH = 120;    // milliseconds: how softly the motion follows the scroll (bigger = floatier)
+  var target = 0, cur = 0, raf = null, lastT = 0, idx = -1;
 
+  runway.classList.add('is-runway');
   stage.classList.add('is-stage');
-  if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; // always arrive at the opening
 
-  // On a very short window the page is never held still.
-  var canLock = function () { return window.innerHeight >= 520; };
-  var atTop = function () { return window.scrollY <= 2; };
-  var canStep = function (dir) { return (dir > 0 && state < last) || (dir < 0 && state > 0 && window.scrollY <= 0); };
-
-  function set(n) {
-    state = Math.max(0, Math.min(last, n));
-    stage.setAttribute('data-state', String(state));
-    panes.forEach(function (p, i) {
-      p.classList.toggle('is-active', i === state);
-      p.classList.toggle('is-past', i < state);
-      p.setAttribute('aria-hidden', i === state ? 'false' : 'true');
-      p.inert = i !== state;
+  var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+  var smoothstep = function (t) { return t * t * (3 - 2 * t); };
+  function geometry() {
+    var top = runway.getBoundingClientRect().top + window.scrollY;
+    return { top: top, span: Math.max(1, runway.offsetHeight - stage.offsetHeight) };
+  }
+  // Where the scroll position puts us: 0 .. n-1, resting on each whole number for a moment.
+  function targetFor() {
+    var g = geometry();
+    var f = clamp((window.scrollY - g.top) / g.span, 0, 1) * (n - 1);
+    var i = Math.min(n - 2, Math.floor(f));
+    var e = smoothstep(clamp((f - i - HOLD) / (1 - 2 * HOLD), 0, 1));
+    return i + e;
+  }
+  function setScreen(i) {
+    idx = i;
+    panes.forEach(function (p, k) {
+      p.classList.toggle('is-active', k === i);
+      p.setAttribute('aria-hidden', k === i ? 'false' : 'true');
+      p.inert = k !== i;
     });
     if (arrow) {
-      // On the last screen the arrow is a normal link down to the author.
-      arrow.setAttribute('href', state === last ? '#author' : links[state]);
-      arrow.setAttribute('aria-label', state === last ? 'Continue to About the Author' : 'Next');
+      var lastScreen = i === n - 1;
+      arrow.setAttribute('href', lastScreen ? '#author' : '#' + panes[i + 1].id);
+      arrow.setAttribute('aria-label', lastScreen ? 'Continue to About the Author' : 'Next');
     }
-    root.classList.toggle('stage-locked', (state < last || holdLock) && canLock());
   }
-  var LOCK_MS = 420;
-  function step(dir) {
-    var now = performance.now();
-    if (now < lockUntil) {                       // too soon: remember it and play it when the pause ends
-      pending = dir;
-      if (!pendingTimer) pendingTimer = setTimeout(function () {
-        pendingTimer = null;
-        var d = pending; pending = 0;
-        if (d && ((d > 0 && state < last) || (d < 0 && state > 0 && window.scrollY <= 0))) step(d);
-      }, lockUntil - now);
-      return;
-    }
-    lockUntil = now + LOCK_MS;
-    set(state + dir);
+  function apply(f) {
+    stage.style.setProperty('--f', f.toFixed(4));
+    var i = Math.round(f);
+    if (i !== idx) setScreen(i);
   }
-  set(location.hash === '#author' ? last : 0);
-  window.addEventListener('resize', function () { set(state); });
-  window.addEventListener('scroll', function () { if (state < last && !atTop()) set(last); }, { passive: true });
+  function frame(t) {
+    var dt = Math.min(64, t - lastT || 16);
+    lastT = t;
+    cur += (target - cur) * (reduce ? 1 : 1 - Math.exp(-dt / SMOOTH));
+    if (Math.abs(target - cur) < 0.0005) cur = target;
+    apply(cur);
+    raf = cur !== target ? requestAnimationFrame(frame) : null;
+  }
+  function update() {
+    target = reduce ? Math.round(targetFor()) : targetFor();
+    if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(frame); }
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  cur = target = reduce ? Math.round(targetFor()) : targetFor();   // a reload in the middle lands on the right screen
+  apply(cur);
 
-  // The arrow moves to the next screen; on the last screen it follows its link and scrolls down.
+  // The arrow scrolls to the next screen (the glide plays as the page moves); on the last screen it follows its link to the author.
   if (arrow) arrow.addEventListener('click', function (e) {
-    if (state < last) { e.preventDefault(); step(1); }
-  });
-
-  // Mouse wheel / trackpad
-  window.addEventListener('wheel', function (e) {
-    if (e.ctrlKey) return;                                  // pinch zoom
-    var now = performance.now();
-    if (now - lastWheel > 140) { swallow = false; blocked = !atTop(); }   // a new gesture began
-    lastWheel = now;
-    if (blocked || !canLock()) return;
-    var dir = e.deltaY > 0 ? 1 : e.deltaY < 0 ? -1 : 0;
-    if (!dir || !canStep(dir)) return;                      // last screen + scroll down: the page scrolls normally
+    if (idx >= n - 1) return;
     e.preventDefault();
-    if (swallow) return;
-    swallow = true;
-    step(dir);
-  }, { passive: false });
-
-  // Touch: swipe up for the next screen, swipe down to go back (from the top of the page)
-  var startY = null, startScroll = 0, handled = false;
-  window.addEventListener('touchstart', function (e) { startY = e.touches[0].clientY; startScroll = window.scrollY; handled = false; }, { passive: true });
-  window.addEventListener('touchmove', function (e) {
-    if (handled) { e.preventDefault(); return; }          // the rest of a swipe that already moved the stage
-    if (startY === null || startScroll > 2 || !canLock()) return;
-    var dy = e.touches[0].clientY - startY;
-    var dir = dy < -40 ? 1 : dy > 40 ? -1 : 0;
-    if (!dir || !canStep(dir)) return;
-    e.preventDefault();
-    handled = true;
-    holdLock = true;
-    step(dir);
-  }, { passive: false });
-  window.addEventListener('touchend', function () { startY = null; handled = false; if (holdLock) { holdLock = false; set(state); } }, { passive: true });
-  window.addEventListener('touchcancel', function () { startY = null; handled = false; if (holdLock) { holdLock = false; set(state); } }, { passive: true });
-
-  // Keyboard: Down, Page Down, Space and End go forward; Up, Page Up and Home go back.
-  window.addEventListener('keydown', function (e) {
-    if (e.altKey || e.ctrlKey || e.metaKey || !canLock() || !atTop()) return;
-    var t = e.target;
-    if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
-    if (e.key === ' ' && t && (t.tagName === 'A' || t.tagName === 'BUTTON' || t.tagName === 'SUMMARY')) return;
-    var dir = ['ArrowDown', 'PageDown', ' ', 'End'].indexOf(e.key) > -1 ? 1 : ['ArrowUp', 'PageUp', 'Home'].indexOf(e.key) > -1 ? -1 : 0;
-    if (!dir || !canStep(dir)) return;
-    e.preventDefault();
-    step(dir);
+    var g = geometry();
+    window.scrollTo({ top: g.top + ((idx + 1) / (n - 1)) * g.span, behavior: reduce ? 'auto' : 'smooth' });
   });
 })();

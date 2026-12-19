@@ -33,7 +33,7 @@ A plain-language guide to the Local News Hub website. Folders are in **bold**.
 - `blog.ejs` – The News/Happenings page with the three tabs (All Posts, All Happenings/Gatherings posts, All News Posts).
 - `post.ejs` – One post: author line, title, "Updated", picture and credit, "Published" line, story, share icons, views, heart, Recent Posts.
 - `search.ejs` – Search results.
-- `about.ejs` – About Us: a full-screen dark opening with floating photos. The round arrow (or the mouse wheel) moves through the slogan, "Our journalism" and a third screen, then scrolls down to About the Author and "How we report". The words come from `content/about-slides.md`.
+- `about.ejs` – About Us: a full-screen dark opening with floating photos. The opening stays pinned while you scroll: a few seconds of ordinary scrolling glide through the slogan, "Our journalism" and a third screen (the round arrow does the same with one click), then the page carries on down to About the Author and "How we report". To make the opening longer or shorter, change `--per-screen` in `public/css/style.css`. The words come from `content/about-slides.md`.
 - `signup.ejs`, `login.ejs`, `account.ejs` – Create an account, log in, and the account page (newsletter on/off).
 - `message.ejs` – Simple message page (for example, unsubscribed).
 

@@ -1,8 +1,9 @@
 <%- include('partials/head') %>
 
-<%# Full-screen opening. The arrow (or the mouse wheel) steps through three screens; from the last one it scrolls down to "About the Author". %>
-<%# Without JavaScript the three screens simply stack and the photos and arrow are hidden. %>
-<section class="stage" data-stage data-state="0" aria-label="About Local News Hub">
+<%# Full-screen opening. The page is long: while you scroll through it the screen stays pinned and the next set of words and photos glides in. %>
+<%# When it is done the page carries on to "About the Author". Without JavaScript the three screens simply stack and the photos and arrow are hidden. %>
+<div class="stage-runway" data-runway style="--screens: <%= stage.more ? 3 : 2 %>">
+<section class="stage" data-stage aria-label="About Local News Hub">
   <div class="stage-photos" aria-hidden="true">
     <div class="photo-set set-1">
       <% stage.photos1.forEach(function (src, i) { %><img class="tile t<%= i + 1 %>" src="<%= src %>" alt="" decoding="async"><% }) %>
@@ -13,15 +14,15 @@
   </div>
 
   <div class="stage-text" aria-live="polite">
-    <div class="pane pane-0">
+    <div class="pane pane-0" style="--i: 0">
       <h1><%= stage.slogan %></h1>
     </div>
-    <div class="pane pane-1" id="our-journalism">
+    <div class="pane pane-1" id="our-journalism" style="--i: 1">
       <h2><%= stage.title %></h2>
       <p><%= stage.text %></p>
     </div>
     <% if (stage.more) { %>
-      <div class="pane pane-2" id="more-about">
+      <div class="pane pane-2" id="more-about" style="--i: 2">
         <p><%= stage.more %></p>
         <% if (stage.note) { %><p class="note"><%= stage.note %></p><% } %>
       </div>
@@ -32,6 +33,7 @@
     <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
   </a>
 </section>
+</div>
 
 <section class="author" id="author" aria-labelledby="author-h">
   <div class="split">
