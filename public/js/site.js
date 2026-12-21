@@ -171,3 +171,37 @@ document.addEventListener('keydown', function (e) {
     window.scrollTo({ top: g.top + ((idx + 1) / (n - 1)) * g.span, behavior: reduce ? 'auto' : 'smooth' });
   });
 })();
+
+
+/* Day / night button */
+(function () {
+  var btn = document.getElementById('theme-toggle');
+  if (!btn) return;
+  var root = document.documentElement;
+  function paint() {
+    var dark = root.getAttribute('data-theme') === 'dark';
+    btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    btn.setAttribute('aria-label', dark ? 'Switch to day mode' : 'Switch to night mode');
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', dark ? '#131c18' : '#f9f7f2');
+  }
+  btn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.classList.add('theme-fade');
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+    paint();
+    setTimeout(function () { root.classList.remove('theme-fade'); }, 400);
+  });
+  // Follow the device's day/night setting until the reader picks one themselves.
+  try {
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
+      var saved = null;
+      try { saved = localStorage.getItem('theme'); } catch (err) {}
+      if (saved) return;
+      root.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+      paint();
+    });
+  } catch (e) {}
+  paint();
+})();

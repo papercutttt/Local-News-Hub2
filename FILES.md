@@ -40,7 +40,7 @@ A plain-language guide to the Local News Hub website. Folders are in **bold**.
 ### **views/partials/** – pieces reused on many pages
 
 - `head.ejs` – Top of every page: fonts, stylesheet, then the header.
-- `header.ejs` – Sticky header: logo, Home / About Us / News/Happenings, search icon, account icon.
+- `header.ejs` – (also holds the sun/moon day/night button) Sticky header: logo, Home / About Us / News/Happenings, search icon, account icon.
 - `footer.ejs` – Dark green footer with contact info and social icons.
 - `newsletter.ejs` – The Weekly Digest sign-up box.
 - `card.ejs` – Story card on the homepage.
@@ -75,3 +75,8 @@ A plain-language guide to the Local News Hub website. Folders are in **bold**.
 - `node_modules/` – Add-ons downloaded by `npm install`.
 - `community.db` – Your database (accounts, subscribers, views, likes). Keep it private.
 - `.env` – Your real passwords and keys. Keep it private.
+
+
+## Day and night colors
+- The colors live at the top of `public/css/style.css`. The first block is the day palette; the block called `:root[data-theme='dark']` is the night palette. Change a hex code there and the whole site follows.
+- The sun/moon button in the header switches modes. The site starts in whatever your device uses and remembers the reader's choice.
